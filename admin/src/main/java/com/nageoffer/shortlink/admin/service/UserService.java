@@ -48,4 +48,7 @@ public interface UserService extends IService<UserDO> {
      * @return 用户是否登陆标识
      */
     Boolean checkLogin(String username,String token);
+
+    //退出登陆
+    void logout(String username, String token);
 }
