@@ -32,6 +32,7 @@ public interface UserService extends IService<UserDO> {
     //param ：修改用户请求参数
     void update(UserUpdateReqDTO requestParam);
 
+
     /**
      * 用户登陆
      * @param requestParam 登陆请求参数
@@ -39,10 +40,12 @@ public interface UserService extends IService<UserDO> {
      */
     UserLoginRespDTO login(UserLoginReqDTO requestParam);
 
+
     /**
      * 检查用户是否登陆
-     * @param token 用户token
+     * @param username 用户名
+     * token 用户登陆token
      * @return 用户是否登陆标识
      */
-    Boolean checkLogin(String token);
+    Boolean checkLogin(String username,String token);
 }

@@ -22,6 +22,7 @@ import org.redisson.api.RBloomFilter;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.BeanUtils;
+import org.springframework.boot.actuate.metrics.startup.StartupTimeMetricsListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +39,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
     //创建分布式锁
     private final RedissonClient redissonClient;
     private final StringRedisTemplate stringRedisTemplate;
+    private final StartupTimeMetricsListener startupTimeMetrics;
 
     @Override
     public UserRespDTO getUserByUsername(String username) {
@@ -112,14 +114,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
         if(userDO==null){
             throw new ClientException("用户不存在");
         }
+        Boolean hashLogin=stringRedisTemplate.hasKey("login_"+requestParam.getUsername());
+        if(hashLogin!=null && hashLogin){
+            throw new ClientException("用户已登陆");
+        }
+
         String  uuid = UUID.randomUUID().toString();
-        stringRedisTemplate.opsForValue().set(uuid.toString(), JSON.toJSONString(userDO),30L, TimeUnit.MINUTES);
+        stringRedisTemplate.opsForHash().put("login_" +requestParam.getUsername(), uuid,JSON.toJSONString(userDO));
+        stringRedisTemplate.expire("login_"+requestParam.getUsername(),30L, TimeUnit.MINUTES);
 
         return new UserLoginRespDTO(uuid);
     }
 
     @Override
-    public Boolean checkLogin(String token) {
-       return  stringRedisTemplate.hasKey(token);
+    public Boolean checkLogin(String username,String token) {
+       return  stringRedisTemplate.opsForHash().get("login_"+username, token)!=null;
     }
 }
