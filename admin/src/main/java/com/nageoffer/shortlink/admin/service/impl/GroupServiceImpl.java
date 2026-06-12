@@ -10,6 +10,7 @@ import com.nageoffer.shortlink.admin.dao.entity.GroupDO;
 import com.nageoffer.shortlink.admin.dao.mapper.GroupMapper;
 import com.nageoffer.shortlink.admin.dao.mapper.UserMapper;
 import com.nageoffer.shortlink.admin.dto.req.ShortLinkGroupUpdateReqDTO;
+import com.nageoffer.shortlink.admin.dto.req.ShortlinkGroupSortReqDTO;
 import com.nageoffer.shortlink.admin.dto.resp.ShortLinkGroupRespDTO;
 import com.nageoffer.shortlink.admin.service.GroupService;
 import com.nageoffer.shortlink.admin.toolkit.RandomGenerator;
@@ -72,6 +73,34 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, GroupDO> implemen
         groupDo.setName(requestparam.getName());
         baseMapper.update(groupDo,updateWrapper);
     }
+
+
+
+    @Override
+    public void deleteGroup(String gid) {   //软删除
+        LambdaUpdateWrapper<GroupDO> updateWrapper = Wrappers.lambdaUpdate(GroupDO.class)
+                .eq(GroupDO::getUsername, UserContext.getUsername())
+                .eq(GroupDO::getGid,gid)
+                .eq(GroupDO::getDelFlag, 0);
+        GroupDO groupDo=new GroupDO();
+        groupDo.setDelFlag(1);
+        baseMapper.update(groupDo,updateWrapper);
+    }
+
+    @Override
+    public void sortGroup(List<ShortlinkGroupSortReqDTO> requestParam) {
+        requestParam.forEach(each->{
+            GroupDO groupDO = GroupDO.builder()
+                    .sortOrder(each.getSortOrder())
+                    .build();
+            LambdaQueryWrapper<GroupDO> updateWrapper=Wrappers.lambdaQuery(GroupDO.class)
+                    .eq(GroupDO::getUsername, UserContext.getUsername())
+                    .eq(GroupDO::getGid, each.getGid())
+                    .eq(GroupDO::getDelFlag, 0);
+            baseMapper.update(groupDO,updateWrapper);
+        });
+    }
+
 
     public boolean hasGid(String gid){
         //查询gid
