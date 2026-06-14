@@ -18,7 +18,6 @@ public class ShortLinkCreateRespDTO {
     //分组信息
     private String gid;
 
-
     //短链接
     private String fullShortUrl;
 
