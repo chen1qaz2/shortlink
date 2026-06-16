@@ -80,6 +80,8 @@ public class ShortLinkDO extends BaseDO {
     private String describe;
 
 
+    //网站标识
+    private String favicon;
 
 
 }
