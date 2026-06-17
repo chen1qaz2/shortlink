@@ -89,11 +89,12 @@ public class ShortLinkServiceImpl extends ServiceImpl<ShortLinkMapper, ShortLink
         return resultPage.convert(each-> BeanUtil.toBean(each,ShortLinkPageRespDTO.class));
     }
 
+    //锻炼组分组数量查询
     @Override
     public List<ShortLinkGroupCountQueryRespDTO> listGroupShortLinkCount(List<String> requestParam) {
         //TODO 这个语法好奇怪
         QueryWrapper<ShortLinkDO> queryWrapper = Wrappers.query(new ShortLinkDO())
-                .select("gid as gid,count(*) as shortlinkCount")
+                .select("gid as gid,count(*) as shortLinkCount")
                 .in("gid", requestParam)
                 .eq("enable_status", 0)
                 .groupBy("gid");

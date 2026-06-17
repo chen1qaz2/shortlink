@@ -21,6 +21,8 @@ import groovy.util.logging.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 
 //短链接分组接口实现层
@@ -72,9 +74,13 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, GroupDO> implemen
 
         List<ShortLinkGroupRespDTO> shortLinkGroupRespDTOList = BeanUtil.copyToList(groupDOList, ShortLinkGroupRespDTO.class);
         shortLinkGroupRespDTOList.forEach(each -> {
-            String gid = each.getGid();
+
+            Optional<ShortLinkGroupCountQueryRespDTO> first=listResult.getData().stream()
+                    .filter(item-> Objects.equals(item.getGid(), each.getGid()))
+                    .findFirst();
+            first.ifPresent(item->each.setShortLinkCount(first.get().getShortLinkCount()));
         });
-        return ;
+        return shortLinkGroupRespDTOList ;
     }
 
     @Override

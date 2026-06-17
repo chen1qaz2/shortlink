@@ -10,7 +10,7 @@ public class ShortLinkGroupCountQueryRespDTO {
     private String gid;
 
     //短链接数量
-    private Integer shortlinkCount;
+    private Integer shortLinkCount;
 
 
 }
